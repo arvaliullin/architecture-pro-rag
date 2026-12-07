@@ -1,6 +1,7 @@
 {
     "recommendations": [
         "ms-toolsai.jupyter",
-        "jebbs.plantuml"
+        "jebbs.plantuml",
+        "ms-azuretools.vscode-docker"
     ]
 }
