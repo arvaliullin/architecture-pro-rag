@@ -1,0 +1,5 @@
+services:
+  rag:
+    build:
+      context: ..
+      dockerfile: build/rag.Dockerfile
