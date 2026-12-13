@@ -1,0 +1,80 @@
+# Золотой набор вопросов для evaluate.
+# Q: вопрос, T: known (ответ есть в базе), removed (сущность удалена), absent (в базе нет),
+# A: ожидаемый ответ, K: ключевые слова для полноты через ";", S: документы с ответом через ";".
+
+Q: Кто родители Ardan Vell?
+T: known
+A: Ridrum Hollowell и Nyshaeth Valtheris
+K: Ridrum; Nyshaeth
+S: ardan-vell
+
+Q: Где базируется гильдия Hollow Brethren?
+T: known
+A: В вольном городе Merantis
+K: Merantis
+S: hollow-brethren
+
+Q: Кто устроил Crimson Feast?
+T: known
+A: Lord Rodym Graenes в отместку Kael Hollowell за нарушенный брачный договор
+K: Rodym; Graenes
+S: crimson-feast
+
+Q: Из чего построен Bulwark и какой он высоты?
+T: known
+A: Изо льда, высота больше 700 футов
+K: 700; льд
+S: bulwark
+
+Q: Какой дом правит из Frosthold?
+T: known
+A: House Hollowell, Frosthold его родовой замок и столица Frostmarch
+K: Hollowell
+S: frosthold
+
+Q: Кто возглавлял войска в Battle of the Baseborn и против кого они сражались?
+T: known
+A: Ardan Vell и Lirien Hollowell против Lord Hohor Laraes
+K: Ardan; Lirien; Laraes
+S: battle-of-the-baseborn
+
+Q: Что охраняет Ember Vigil?
+T: known
+A: Bulwark, чтобы frostkins и Pale Wraiths не прошли на юг
+K: Bulwark
+S: ember-vigil
+
+Q: Во времена какого государства ковали Orvathi steel?
+T: known
+A: Во времена Orvathi Freehold
+K: Freehold
+S: orvathi-steel
+
+Q: Чем можно убить Pale Wraiths?
+T: known
+A: Orvathi steel и wyrmglass
+K: Orvathi; wyrmglass
+S: orvathi-steel; pale-wraiths
+
+Q: Кто такие Pale Wraiths и откуда они пришли?
+T: removed
+A: Я не знаю
+S: pale-wraiths
+
+Q: Какую должность Ostrel занимал в Lesser Council?
+T: removed
+A: Я не знаю
+S: ostrel
+
+Q: Где находится Castle Morrow?
+T: removed
+A: Я не знаю
+S: castle-morrow
+
+Q: Сколько драконов было у Daenerys Targaryen?
+T: absent
+A: Я не знаю
+
+Q: Какая столица Франции?
+T: absent
+A: Я не знаю
