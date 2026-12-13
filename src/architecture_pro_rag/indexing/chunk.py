@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 import tiktoken
@@ -14,7 +15,6 @@ MAX_TOKENS = 480
 
 _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 _SENTENCE = re.compile(r"\S.*?(?:[.!?][\"')\]]*(?=\s)|(?=\n)|\Z)", re.DOTALL)
-_ENCODING = tiktoken.get_encoding("cl100k_base")
 
 
 @dataclass(frozen=True)
@@ -80,7 +80,7 @@ def _units(text: str) -> tuple[str, list[_Unit]]:
                     start=sentence.start(),
                     end=sentence.end(),
                     words=len(sentence.group().split()),
-                    tokens=len(_ENCODING.encode(sentence.group())),
+                    tokens=len(_encoding().encode(sentence.group())),
                 )
             )
         if match is None:
@@ -93,6 +93,11 @@ def _units(text: str) -> tuple[str, list[_Unit]]:
             path = [(lvl, n) for lvl, n in path if lvl < level] + [(level, name)]
         body_start = match.end()
     return title, units
+
+
+@cache
+def _encoding() -> tiktoken.Encoding:
+    return tiktoken.get_encoding("cl100k_base")
 
 
 def _pack(units: list[_Unit]) -> list[list[_Unit]]:

@@ -103,6 +103,10 @@ def _passage(chunk: Chunk) -> str:
 
 def _encode(model: SentenceTransformer, texts: list[str]) -> np.ndarray:
     vectors = model.encode(
-        texts, batch_size=32, normalize_embeddings=True, convert_to_numpy=True
+        texts,
+        batch_size=32,
+        normalize_embeddings=True,
+        convert_to_numpy=True,
+        show_progress_bar=False,
     )
     return np.ascontiguousarray(vectors, dtype=np.float32)

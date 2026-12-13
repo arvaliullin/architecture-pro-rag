@@ -3,3 +3,52 @@ services:
     build:
       context: ..
       dockerfile: build/rag.Dockerfile
+    container_name: architecture-pro-rag
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      RAG_INDEX_DIR: data/index
+      RAG_TOP_K: 5
+      LLM_TIMEOUT: 120
+    volumes:
+      - ../data:/app/data:ro
+      - hf-cache:/root/.cache/huggingface
+    models:
+      llm:
+        endpoint_var: LLM_BASE_URL
+        model_var: LLM_MODEL
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 120s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: build/web.Dockerfile
+    container_name: architecture-pro-rag-web
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      WEB_RAG_URL: http://rag:8000
+      WEB_TIMEOUT: 180s
+    depends_on:
+      rag:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+models:
+  llm:
+    model: ai/qwen2.5:7B-Q4_K_M
+    context_size: 8192
+
+volumes:
+  hf-cache:

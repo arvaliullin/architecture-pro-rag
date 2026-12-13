@@ -13,7 +13,6 @@ import (
 	"github.com/arvaliullin/architecture-pro-rag/internal/scraper"
 )
 
-// main собирает базу знаний из статей вики.
 func main() {
 	log := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr}).With().Timestamp().Logger()
 

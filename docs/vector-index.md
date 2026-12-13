@@ -1,6 +1,6 @@
 # Задание 3. Векторный индекс базы знаний
 
-`make index` режет [базу знаний](../data/knowledge_base/) на чанки, считает эмбеддинги и сохраняет индекс в [data/index/](../data/index/). Код в [src/architecture_pro_rag/indexing/](../src/architecture_pro_rag/indexing/), примеры поиска в [books/indexing.ipynb](../books/indexing.ipynb).
+`make index` режет [базу знаний](../data/knowledge_base/) на чанки, считает эмбеддинги и сохраняет индекс в [data/index/](../data/index/). Примеры поиска в [books/indexing.ipynb](../books/indexing.ipynb).
 
 Модель [multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base) из [задания 1](models-and-infrastructure.md), эмбеддинги размером 768. Чанк кодируется с префиксом `passage: ` вместе с названием документа и раздела, запрос с префиксом `query: `.
 

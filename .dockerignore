@@ -1,0 +1,14 @@
+.git
+.venv
+.env
+.ruff_cache
+.vscode
+**/__pycache__
+**/.DS_Store
+**/node_modules
+books
+data
+deployments
+docs
+schemas
+web/rag/dist
