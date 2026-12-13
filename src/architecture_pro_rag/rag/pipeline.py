@@ -31,6 +31,13 @@ class Rag:
         self._llm = llm
         self._top_k = top_k
 
+    @property
+    def index(self) -> Index:
+        return self._index
+
+    def swap(self, index: Index) -> None:
+        self._index = index
+
     def answer(self, question: str, layers: list[Layer] = ALL_LAYERS) -> Answer:
         hits = self._index.search(question, self._top_k)
         filtered: list[str] = []

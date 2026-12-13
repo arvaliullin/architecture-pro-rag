@@ -17,8 +17,8 @@ ps: ## Показать контейнеры стека
 	- docker compose -f deployments/docker-compose.yaml ps
 
 .PHONY: logs
-logs: ## Показать журналы RAG-сервиса и веб-чата
-	- docker compose -f deployments/docker-compose.yaml logs -f rag web
+logs: ## Показать журналы RAG-сервиса, веб-чата и обновления индекса
+	- docker compose -f deployments/docker-compose.yaml logs -f rag web updater
 
 .PHONY: scrape
 scrape: ## Подготовить базу знаний
@@ -27,6 +27,16 @@ scrape: ## Подготовить базу знаний
 .PHONY: index
 index: ## Построить векторный индекс базы знаний
 	uv run build-index
+
+.PHONY: update
+update: ## Обновить индекс из бакета MinIO сейчас
+	docker compose -f deployments/docker-compose.yaml exec updater update-index
+
+.PHONY: upload
+upload: ## Загрузить документ в бакет: make upload FILE=path/to/doc.md
+	docker compose -f deployments/docker-compose.yaml run --rm \
+		-v $(abspath $(FILE)):/upload/$(notdir $(FILE)):ro \
+		minio-init "mc cp /upload/$(notdir $(FILE)) local/knowledge-base/"
 
 .PHONY: rag
 rag: ## Запустить RAG-сервис локально
@@ -47,6 +57,10 @@ web-dev: ## Запустить фронтенд с прокси на веб-се
 .PHONY: web
 web: web-build ## Запустить веб-чат локально
 	go run github.com/arvaliullin/architecture-pro-rag/cmd/web
+
+.PHONY: schemas
+schemas: ## Отрисовать PlantUML-диаграммы из docs/schemas в docs/images
+	docker run --rm -v $(CURDIR)/docs:/data plantuml/plantuml:1.2024.8 -tpng -o /data/images /data/schemas/*.puml
 
 .PHONY: install-deps
 install-deps: ## Установить инструменты разработки

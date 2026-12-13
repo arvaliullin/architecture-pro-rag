@@ -45,7 +45,10 @@ def chunk_dir(kb_dir: Path) -> list[Chunk]:
 
 
 def chunk_file(path: Path) -> list[Chunk]:
-    text = path.read_text(encoding="utf-8")
+    return chunk_text(path.read_text(encoding="utf-8"), path.as_posix(), path.stem)
+
+
+def chunk_text(text: str, source: str, stem: str) -> list[Chunk]:
     title, units = _units(text)
     chunks = []
     for i, group in enumerate(_pack(units)):
@@ -53,9 +56,9 @@ def chunk_file(path: Path) -> list[Chunk]:
         sections = dict.fromkeys(u.section for u in group if u.section)
         chunks.append(
             Chunk(
-                chunk_id=f"{path.stem}:{i:03d}",
-                source=path.as_posix(),
-                title=title or path.stem,
+                chunk_id=f"{stem}:{i:03d}",
+                source=source,
+                title=title or stem,
                 section="; ".join(sections),
                 start=start,
                 end=end,

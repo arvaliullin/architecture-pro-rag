@@ -3,6 +3,7 @@ services:
     build:
       context: ..
       dockerfile: build/rag.Dockerfile
+      target: rag
     container_name: architecture-pro-rag
     ports:
       - "127.0.0.1:8000:8000"
@@ -45,6 +46,67 @@ services:
       retries: 5
     restart: unless-stopped
 
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: architecture-pro-rag-minio
+    user: root
+    command: ["server", "/data", "--console-address", ":9001"]
+    ports:
+      - "127.0.0.1:9010:9000"
+      - "127.0.0.1:9011:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MC_HOST_local: http://minioadmin:minioadmin@localhost:9000
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  minio-init:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: architecture-pro-rag-minio-init
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        if mc mb local/knowledge-base; then
+          mc cp /seed/knowledge_base/*.md /seed/injected/*.md local/knowledge-base/
+        fi
+    environment:
+      MC_HOST_local: http://minioadmin:minioadmin@minio:9000
+    volumes:
+      - ../data:/seed:ro
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  updater:
+    build:
+      context: ..
+      dockerfile: build/rag.Dockerfile
+      target: updater
+    container_name: architecture-pro-rag-updater
+    environment:
+      S3_ENDPOINT: minio:9000
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      S3_BUCKET: knowledge-base
+      S3_SECURE: "false"
+      INDEX_DIR: data/index
+      UPDATE_LOG: logs/update.log
+    volumes:
+      - ../data:/app/data
+      - ../logs:/app/logs
+      - hf-cache:/root/.cache/huggingface
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
 models:
   llm:
     model: ai/qwen2.5:7B-Q4_K_M
@@ -52,3 +114,4 @@ models:
 
 volumes:
   hf-cache:
+  minio-data:

@@ -230,3 +230,8 @@ __marimo__/
 
 # Web
 node_modules/
+
+# Index update
+/logs/
+/data/index.tmp/
+/data/index.old/

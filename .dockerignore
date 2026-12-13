@@ -10,5 +10,5 @@ books
 data
 deployments
 docs
-schemas
+logs
 web/rag/dist
