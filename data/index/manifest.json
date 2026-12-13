@@ -3,10 +3,10 @@
   "model_url": "https://huggingface.co/intfloat/multilingual-e5-base",
   "dimension": 768,
   "metric": "inner product of normalized vectors (cosine)",
-  "documents": 39,
-  "chunks": 446,
+  "documents": 40,
+  "chunks": 447,
   "device": "mps:0",
-  "embedding_seconds": 6.05,
-  "total_seconds": 8.71,
-  "built_at": "2026-12-13T16:29:31+00:00"
+  "embedding_seconds": 7.2,
+  "total_seconds": 11.13,
+  "built_at": "2026-12-13T17:55:57+00:00"
 }

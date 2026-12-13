@@ -1,8 +1,9 @@
-"""Цепочка RAG: поиск чанков, промпт, генерация и разбор ответа."""
+"""Цепочка RAG: поиск чанков, слои защиты, промпт, генерация и разбор ответа."""
 
 from dataclasses import dataclass
 
 from architecture_pro_rag.indexing import Index
+from architecture_pro_rag.rag.guard import ALL_LAYERS, Layer, filter_hits, sanitize
 from architecture_pro_rag.rag.llm import Llm
 from architecture_pro_rag.rag.prompt import UNKNOWN, build_messages, parse
 
@@ -21,6 +22,7 @@ class Answer:
     steps: list[str]
     known: bool
     sources: list[Source]
+    filtered: list[str]
 
 
 class Rag:
@@ -29,9 +31,16 @@ class Rag:
         self._llm = llm
         self._top_k = top_k
 
-    def answer(self, question: str) -> Answer:
+    def answer(self, question: str, layers: list[Layer] = ALL_LAYERS) -> Answer:
         hits = self._index.search(question, self._top_k)
-        content = self._llm.complete(build_messages(question, hits))
+        filtered: list[str] = []
+        if "filter" in layers:
+            hits, filtered = filter_hits(hits)
+        if "sanitize" in layers:
+            hits = sanitize(hits)
+        content = self._llm.complete(
+            build_messages(question, hits, guard_prompt="prompt" in layers)
+        )
         steps, answer = parse(content)
         return Answer(
             answer=answer,
@@ -43,4 +52,5 @@ class Rag:
                 )
                 for h in hits
             ],
+            filtered=filtered,
         )
