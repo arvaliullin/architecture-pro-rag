@@ -45,11 +45,11 @@ class Index:
         ]
 
 
-def build(kb_dir: Path, out_dir: Path, model_name: str = MODEL_NAME) -> dict:
+def build(kb_dirs: list[Path], out_dir: Path, model_name: str = MODEL_NAME) -> dict:
     started = time.perf_counter()
-    chunks = chunk_dir(kb_dir)
+    chunks = [chunk for kb_dir in kb_dirs for chunk in chunk_dir(kb_dir)]
     if not chunks:
-        raise ValueError(f"no markdown documents in {kb_dir}")
+        raise ValueError(f"no markdown documents in {', '.join(map(str, kb_dirs))}")
 
     model = SentenceTransformer(model_name)
     encode_started = time.perf_counter()

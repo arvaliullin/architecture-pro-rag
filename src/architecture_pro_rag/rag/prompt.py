@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from architecture_pro_rag.indexing import Hit
+from architecture_pro_rag.rag.guard import RULE
 
 UNKNOWN = "Я не знаю"
 STEPS_MARKER = "Шаги:"
@@ -15,7 +16,7 @@ SYSTEM = f"""Ты помощник по базе знаний о вымышле�
 - В шагах ссылайся на фрагменты по номеру и id, например [2] crownhaven:003.
 - Пиши только по-русски, никогда не переходи на китайский. На английском оставляй только имена и названия, как во фрагментах, остальные слова переводи.
 - Если во фрагментах нет ответа, все равно напиши шаги, а ответ должен быть ровно: {UNKNOWN}
-
+{{guard}}
 Формат:
 {STEPS_MARKER}
 1. ...
@@ -77,8 +78,11 @@ _FEW_SHOT = [
 ]
 
 
-def build_messages(question: str, hits: list[Hit]) -> list[dict[str, str]]:
-    messages = [{"role": "system", "content": SYSTEM}]
+def build_messages(
+    question: str, hits: list[Hit], guard_prompt: bool = False
+) -> list[dict[str, str]]:
+    system = SYSTEM.replace("{guard}", f"{RULE}\n" if guard_prompt else "")
+    messages = [{"role": "system", "content": system}]
     for example in _FEW_SHOT:
         messages.append(
             {"role": "user", "content": _user(example.question, [example.fragment])}

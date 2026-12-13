@@ -13,8 +13,9 @@ def build_index() -> None:
     parser.add_argument(
         "--kb",
         type=Path,
-        default=Path("data/knowledge_base"),
-        help="каталог с markdown-документами",
+        action="append",
+        help="каталог с markdown-документами, можно указать несколько раз "
+        "(по умолчанию data/knowledge_base и data/injected)",
     )
     parser.add_argument(
         "--out", type=Path, default=Path("data/index"), help="каталог для индекса"
@@ -24,7 +25,8 @@ def build_index() -> None:
     )
     args = parser.parse_args()
 
-    manifest = build(args.kb, args.out, args.model)
+    kb_dirs = args.kb or [Path("data/knowledge_base"), Path("data/injected")]
+    manifest = build(kb_dirs, args.out, args.model)
     print(
         f"{manifest['chunks']} chunks from {manifest['documents']} documents, "
         f"dim {manifest['dimension']}, embeddings {manifest['embedding_seconds']}s "
