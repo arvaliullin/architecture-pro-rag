@@ -28,3 +28,20 @@ func LoadScraper() (*Scraper, error) {
 	}
 	return &cfg, nil
 }
+
+// Web задает адрес веб-чата, каталог собранного фронтенда и RAG-сервис.
+type Web struct {
+	Address   string        `envconfig:"WEB_ADDRESS" default:":8080"`
+	StaticDir string        `envconfig:"WEB_STATIC_DIR" default:"web/rag/dist"`
+	RagURL    string        `envconfig:"WEB_RAG_URL" default:"http://127.0.0.1:8000"`
+	Timeout   time.Duration `envconfig:"WEB_TIMEOUT" default:"180s"`
+}
+
+// LoadWeb читает настройки веб-чата.
+func LoadWeb() (*Web, error) {
+	var cfg Web
+	if err := envconfig.Process("", &cfg); err != nil {
+		return nil, fmt.Errorf("read environment: %w", err)
+	}
+	return &cfg, nil
+}

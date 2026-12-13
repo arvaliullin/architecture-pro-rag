@@ -4,6 +4,7 @@ go 1.27.5
 
 require (
 	github.com/PuerkitoBio/goquery v1.14.0
+	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-resty/resty/v2 v2.17.2
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/rs/zerolog v1.35.1
