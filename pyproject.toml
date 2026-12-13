@@ -8,7 +8,15 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "faiss-cpu>=1.16.1",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
+    "qdrant-client>=1.20.1",
+    "rank-bm25>=0.2.2",
     "ruff>=0.17.6",
+    "scikit-learn>=1.9.1",
+    "sentence-transformers>=6.3.0",
+    "tiktoken>=0.14.0",
 ]
 
 [project.scripts]
@@ -17,3 +25,8 @@ architecture-pro-rag = "architecture_pro_rag:main"
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]
