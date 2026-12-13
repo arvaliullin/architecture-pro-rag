@@ -1,6 +1,7 @@
 """HTTP API RAG-бота: GET /health и POST /api/chat."""
 
 import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Lock
@@ -15,6 +16,7 @@ from architecture_pro_rag.rag.config import Settings
 from architecture_pro_rag.rag.guard import ALL_LAYERS, Layer
 from architecture_pro_rag.rag.llm import Llm
 from architecture_pro_rag.rag.pipeline import Answer, Rag
+from architecture_pro_rag.rag.querylog import QueryLog
 
 log = logging.getLogger(__name__)
 
@@ -63,6 +65,7 @@ def create_app(settings: Settings) -> FastAPI:
         log.info("index loaded: %d chunks from %s", len(index), settings.rag_index_dir)
         app.state.rag = Rag(index, Llm(settings), settings.rag_top_k)
         app.state.reloader = _Reloader(app.state.rag, settings.rag_index_dir)
+        app.state.query_log = QueryLog(settings.rag_query_log)
         yield
 
     app = FastAPI(title="architecture-pro-rag", lifespan=lifespan)
@@ -74,10 +77,17 @@ def create_app(settings: Settings) -> FastAPI:
     @app.post("/api/chat")
     def chat(body: ChatRequest, request: Request) -> Answer:
         request.app.state.reloader.refresh()
+        query_log = request.app.state.query_log
+        started = time.perf_counter()
         try:
-            return request.app.state.rag.answer(body.question, body.guard)
-        except openai.APIError:
+            answer = request.app.state.rag.answer(body.question, body.guard)
+        except openai.APIError as e:
             log.exception("llm request failed")
+            query_log.write(
+                body.question, None, time.perf_counter() - started, error=str(e)
+            )
             raise HTTPException(status_code=502, detail="llm request failed")
+        query_log.write(body.question, answer, time.perf_counter() - started)
+        return answer
 
     return app

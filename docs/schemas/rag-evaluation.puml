@@ -1,0 +1,53 @@
+@startuml rag-evaluation
+title Обработка запроса и оценка на золотом наборе
+skinparam defaultFontName Arial
+autonumber
+
+participant "evaluate" as evaluate
+database "golden_questions.txt" as golden
+participant "RAG API\n/api/chat" as api
+participant "Reloader" as reloader
+database "FAISS\ndata/index" as index
+participant "Guard" as guard
+participant "Qwen\nDocker Model Runner" as llm
+database "logs/queries.jsonl" as querylog
+database "data/eval/logs.jsonl" as evallog
+
+evaluate -> golden : читает вопросы, ожидаемые ответы,\nключевые слова и документы
+loop для каждого вопроса
+  evaluate -> api : POST /api/chat {question}
+  api -> reloader : manifest.json изменился?
+  alt индекс обновлен
+    reloader -> index : load
+  else индекс поврежден или недописан
+    reloader --> api : остается старый индекс
+  end
+  api -> index : поиск top 5 по эмбеддингу E5
+  alt индекс пуст
+    index --> api : нет чанков
+    note right of api : сбой: в промпте\n"(фрагментов нет)", ответ "Я не знаю"
+  else чанки найдены
+    index --> api : чанки и score
+  end
+  api -> guard : filter и sanitize
+  alt чанк невалидный или вредоносный
+    guard --> api : чанк отброшен, id в filtered
+  end
+  api -> llm : system + few-shot + фрагменты + вопрос
+  alt ошибка или таймаут LLM
+    llm --> api : APIError
+    api -> querylog : запись с error
+    api --> evaluate : 502
+  else ответ получен
+    llm --> api : Шаги и Ответ
+    alt в ответе нет "Ответ:"
+      note right of api : сбой формата:\nвесь текст считается ответом
+    end
+    api -> querylog : вопрос, found, sources,\nanswer_length, known, success
+    api --> evaluate : answer, steps, known, sources
+  end
+  evaluate -> evaluate : found, полнота по ключевым словам,\nожидаемый документ в top 5, pass или fail
+  evaluate -> evallog : результат
+end
+evaluate -> evaluate : итог по типам known, removed, absent,\nпровалы и нерелевантные источники
+@enduml

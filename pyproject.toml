@@ -30,6 +30,7 @@ dependencies = [
 architecture-pro-rag = "architecture_pro_rag:main"
 build-index = "architecture_pro_rag.indexing.cli:build_index"
 update-index = "architecture_pro_rag.indexing.update_index:main"
+evaluate = "architecture_pro_rag.eval.evaluate:main"
 rag-server = "architecture_pro_rag.rag.cli:serve"
 
 [build-system]

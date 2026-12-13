@@ -38,6 +38,15 @@ upload: ## Загрузить документ в бакет: make upload FILE=p
 		-v $(abspath $(FILE)):/upload/$(notdir $(FILE)):ro \
 		minio-init "mc cp /upload/$(notdir $(FILE)) local/knowledge-base/"
 
+.PHONY: remove
+remove: ## Удалить документ из бакета: make remove FILE=doc.md
+	docker compose -f deployments/docker-compose.yaml run --rm \
+		minio-init "mc rm local/knowledge-base/$(notdir $(FILE))"
+
+.PHONY: evaluate
+evaluate: ## Проверить бота на золотом наборе вопросов
+	uv run evaluate
+
 .PHONY: rag
 rag: ## Запустить RAG-сервис локально
 	uv run rag-server

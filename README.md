@@ -8,3 +8,4 @@
 4. [RAG-бот с few-shot и Chain-of-Thought](docs/04-rag-bot.md)
 5. [Защита от prompt injection](docs/05-prompt-injection.md)
 6. [Автоматическое обновление базы знаний](docs/06-index-update.md)
+7. [Аналитика покрытия и качества базы знаний](docs/07-coverage.md)

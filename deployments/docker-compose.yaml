@@ -10,9 +10,11 @@ services:
     environment:
       RAG_INDEX_DIR: data/index
       RAG_TOP_K: 5
+      RAG_QUERY_LOG: logs/queries.jsonl
       LLM_TIMEOUT: 120
     volumes:
       - ../data:/app/data:ro
+      - ../logs:/app/logs
       - hf-cache:/root/.cache/huggingface
     models:
       llm:
