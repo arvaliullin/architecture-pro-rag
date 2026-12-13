@@ -224,3 +224,7 @@ __marimo__/
 
 # Scraper cache
 /data/raw/
+/data/.knowledge_base-*/
+
+# macOS
+.DS_Store

@@ -20,6 +20,10 @@ ps: ## Показать контейнеры стека
 scrape: ## Подготовить базу знаний
 	go run github.com/arvaliullin/architecture-pro-rag/cmd/scraper
 
+.PHONY: index
+index: ## Построить векторный индекс базы знаний
+	uv run build-index
+
 .PHONY: install-deps
 install-deps: ## Установить инструменты разработки
 	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
