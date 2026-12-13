@@ -11,6 +11,7 @@ dependencies = [
     "faiss-cpu>=1.16.1",
     "fastapi>=0.168.0",
     "httpx>=0.29.0",
+    "minio>=7.2.20",
     "numpy>=2.4.6",
     "openai>=3.68.0",
     "pandas>=3.1.2",
@@ -28,6 +29,7 @@ dependencies = [
 [project.scripts]
 architecture-pro-rag = "architecture_pro_rag:main"
 build-index = "architecture_pro_rag.indexing.cli:build_index"
+update-index = "architecture_pro_rag.indexing.update_index:main"
 rag-server = "architecture_pro_rag.rag.cli:serve"
 
 [build-system]

@@ -37,6 +37,10 @@ class Index:
     def __len__(self) -> int:
         return len(self._chunks)
 
+    @property
+    def model(self) -> SentenceTransformer:
+        return self._model
+
     def search(self, query: str, k: int = 4) -> list[Hit]:
         vector = _encode(self._model, [f"query: {query}"])
         scores, ids = self._index.search(vector, k)
@@ -53,37 +57,56 @@ def build(kb_dirs: list[Path], out_dir: Path, model_name: str = MODEL_NAME) -> d
 
     model = SentenceTransformer(model_name)
     encode_started = time.perf_counter()
-    vectors = _encode(model, [_passage(c) for c in chunks])
+    vectors = embed(model, chunks)
     encode_seconds = time.perf_counter() - encode_started
 
     index = faiss.IndexFlatIP(vectors.shape[1])
     index.add(vectors)
+    manifest = describe(
+        model_name, model, index, chunks, encode_seconds, time.perf_counter() - started
+    )
+    write(out_dir, index, chunks, manifest)
+    return manifest
 
+
+def embed(model: SentenceTransformer, chunks: list[Chunk]) -> np.ndarray:
+    return _encode(model, [_passage(c) for c in chunks])
+
+
+def describe(
+    model_name: str,
+    model: SentenceTransformer,
+    index: faiss.Index,
+    chunks: list[Chunk],
+    embedding_seconds: float,
+    total_seconds: float,
+) -> dict:
+    return {
+        "model": model_name,
+        "model_url": MODEL_URL if model_name == MODEL_NAME else None,
+        "dimension": int(index.d),
+        "metric": "inner product of normalized vectors (cosine)",
+        "documents": len({c.source for c in chunks}),
+        "chunks": len(chunks),
+        "device": str(model.device),
+        "embedding_seconds": round(embedding_seconds, 2),
+        "total_seconds": round(total_seconds, 2),
+        "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+
+
+def write(out_dir: Path, index: faiss.Index, chunks: list[Chunk], manifest: dict):
     out_dir.mkdir(parents=True, exist_ok=True)
     faiss.write_index(index, str(out_dir / INDEX_FILE))
     with (out_dir / CHUNKS_FILE).open("w", encoding="utf-8") as f:
         for chunk in chunks:
             f.write(json.dumps(asdict(chunk), ensure_ascii=False) + "\n")
-
-    manifest = {
-        "model": model_name,
-        "model_url": MODEL_URL if model_name == MODEL_NAME else None,
-        "dimension": int(vectors.shape[1]),
-        "metric": "inner product of normalized vectors (cosine)",
-        "documents": len({c.source for c in chunks}),
-        "chunks": len(chunks),
-        "device": str(model.device),
-        "embedding_seconds": round(encode_seconds, 2),
-        "total_seconds": round(time.perf_counter() - started, 2),
-        "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
-    }
     (out_dir / MANIFEST_FILE).write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
-    return manifest
 
 
-def load(index_dir: Path) -> Index:
+def read(index_dir: Path) -> tuple[faiss.Index, list[Chunk], dict]:
     manifest = json.loads((index_dir / MANIFEST_FILE).read_text(encoding="utf-8"))
     index = faiss.read_index(str(index_dir / INDEX_FILE))
     with (index_dir / CHUNKS_FILE).open(encoding="utf-8") as f:
@@ -92,7 +115,12 @@ def load(index_dir: Path) -> Index:
         raise ValueError(
             f"{INDEX_FILE} has {index.ntotal} vectors, {CHUNKS_FILE} has {len(chunks)} chunks"
         )
-    return Index(index, chunks, SentenceTransformer(manifest["model"]))
+    return index, chunks, manifest
+
+
+def load(index_dir: Path, model: SentenceTransformer | None = None) -> Index:
+    index, chunks, manifest = read(index_dir)
+    return Index(index, chunks, model or SentenceTransformer(manifest["model"]))
 
 
 def _passage(chunk: Chunk) -> str:

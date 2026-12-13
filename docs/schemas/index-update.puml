@@ -1,0 +1,34 @@
+@startuml index-update
+!RELATIVE_INCLUDE = "."
+!include c4/C4_Component.puml
+
+title Ежедневное обновление базы знаний
+
+Person(author, "Автор документов", "Добавляет, меняет и удаляет статьи")
+
+ContainerDb(bucket, "Бакет knowledge-base", "MinIO, S3", "Markdown-документы и их ETag")
+Container(minio_init, "minio-init", "mc", "Создает бакет и загружает базу знаний при первом запуске")
+
+Container_Boundary(updater, "updater") {
+  Component(cron, "Планировщик", "supercronic", "Каждый день в 6:00 по Москве, вручную make update")
+  Component(script, "update-index", "Python", "Находит новые, измененные и удаленные документы по ETag")
+  Component(chunker, "Нарезка на чанки", "Python", "Около 200 слов, перекрытие 40 слов")
+  Component(embedder, "Эмбеддинги", "multilingual-e5-base", "Векторы фрагментов с префиксом passage")
+}
+
+ContainerDb(index, "data/index", "FAISS", "index.faiss, chunks.jsonl, manifest.json с ETag документов")
+ContainerDb(logs, "Логи", "Файл и stdout", "logs/update.log, docker logs updater")
+Container(rag, "rag", "FastAPI", "Отвечает на вопросы, перезагружает индекс при изменении manifest.json")
+
+Rel(author, bucket, "Загружает документы", "Консоль :9011, make upload")
+Rel(minio_init, bucket, "Наполняет")
+Rel(cron, script, "Запускает")
+Rel(script, bucket, "Читает список и документы", "S3, 3 попытки")
+Rel(script, chunker, "Передает новые и измененные документы")
+Rel(chunker, embedder, "Передает чанки")
+Rel(embedder, index, "Добавляет новые и удаляет устаревшие", "Атомарная замена каталога")
+Rel(script, logs, "Пишет старт, итог и ошибки")
+Rel(rag, index, "Читает")
+
+LAYOUT_LEFT_RIGHT()
+@enduml
